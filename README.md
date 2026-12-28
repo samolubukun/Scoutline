@@ -52,7 +52,7 @@ Scoutline discovers assets and services on networks you are authorized to assess
   <tr>
     <td width="50%" align="center" valign="top">
       <img src="docs/screenshots/01-sign-in.png" alt="Sign in" width="100%" /><br />
-      <sub><b>Sign in</b> — Minimal dual-column cool-oxblood authentication screen with theme toggle.</sub>
+      <sub><b>Sign in</b> — Minimal dual-column authentication screen with theme toggle.</sub>
     </td>
     <td width="50%" align="center" valign="top">
       <img src="docs/screenshots/04-overview-light.png" alt="Overview (Light theme)" width="100%" /><br />
@@ -152,14 +152,21 @@ Scoutline discovers assets and services on networks you are authorized to assess
 
 ## Quick Start
 
-Requires the Go version listed in [`go.mod`](go.mod) or newer.
+Requires [Go](https://go.dev/dl/) (version in [`go.mod`](go.mod) or newer), Node.js, and [pnpm](https://pnpm.io/) to build the embedded web console.
 
 ```sh
+git clone https://github.com/samolubukun/Scoutline.git
+cd Scoutline
+
+# Build the embedded React UI (outputs to web/dist/)
+cd ui && pnpm install && pnpm run build && cd ..
+
+# Compile the single binary and start locally
 go build -o scoutline ./cmd/scoutline
-./scoutline serve
+./scoutline serve --http
 ```
 
-1. Open <https://localhost:8443> *(for loopback without a self-signed cert prompt, run `./scoutline serve --http` and open <http://127.0.0.1:8443>)*.
+1. Open <http://127.0.0.1:8443> *(omit `--http` for HTTPS with a self-signed cert on <https://localhost:8443>)*.
 2. Sign in with the initial `scoutlineadmin` account using the bootstrap password printed on first start (`./scoutline initial-password` shows it again), then set your permanent passphrase.
 3. Add authorized IP ranges and hostnames under **Boundaries**, then launch your first run from **Assessments**.
 
@@ -253,7 +260,7 @@ go build -o scoutline ./cmd/scoutline
 go test ./...
 ```
 
-The frontend in [`ui/`](ui) uses **React 19 + TypeScript + Vite** with a custom cool-oxblood design system (`ui/src/styles/tokens.css`), communicating with the versioned REST API under `/api/v1/` (see [API reference](docs/GUIDE.md#rest-api-apiv1)).
+The frontend in [`ui/`](ui) uses **React 19 + TypeScript + Vite** with a custom dark/light design system (`ui/src/styles/tokens.css`), communicating with the versioned REST API under `/api/v1/` (see [API reference](docs/GUIDE.md#rest-api-apiv1)).
 
 ---
 

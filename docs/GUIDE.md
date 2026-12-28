@@ -19,7 +19,7 @@ Operator and architecture handbook covering Scoutline's web console, versioned R
 
 ## Web Console & Navigation
 
-The embedded React 19 + TypeScript console (`ui/`) uses a cool-oxblood design system with light/dark `light-dark()` CSS tokens and three navigation groups:
+The embedded React 19 + TypeScript console (`ui/`) uses a custom design system with light/dark `light-dark()` CSS tokens and three navigation groups:
 
 | Group | Page | Route | Purpose |
 | --- | --- | --- | --- |
@@ -74,7 +74,7 @@ Browser sessions authenticate via HttpOnly cookie paired with the `X-Scoutline: 
 | Sensor Link | `POST /api/v1/sensor-link/{join,poll,progress,result}`, `GET /api/v1/sensor-link/bundle` |
 
 **Export formats:**
-- `pdf` — pure-Go branded report (dark cool-oxblood cover hero, vector Scoutline emblem, KPI tiles, stacked severity bar, prioritized summary table, remediation cards, running header and page numbers)
+- `pdf` — pure-Go branded report (dark cover hero, vector Scoutline emblem, KPI tiles, stacked severity bar, prioritized summary table, remediation cards, running header and page numbers)
 - `csv` — formula-injection neutralized spreadsheet export
 - `html` — standalone styled HTML report
 - `md` — Markdown report for pull requests and wikis
