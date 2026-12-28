@@ -1,0 +1,112 @@
+:root {
+  color-scheme: light dark;
+
+  --font-sans: "Montserrat", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-base: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+  --fs-2xl: 24px;
+  --fs-3xl: 32px;
+  --fs-4xl: 44px;
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 10px;
+  --r-xl: 12px;
+  --r-full: 6px;
+
+  --h-sm: 28px;
+  --h-md: 32px;
+  --h-lg: 40px;
+
+  --sidebar-w: 244px;
+  --topbar-h: 68px;
+
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --t-fast: 120ms;
+  --t: 180ms;
+
+  /* surfaces, back to front — cool neutral whisper to pair with cool oxblood */
+  --sheet: light-dark(#F8F6F7, #0B0A0C);
+  --raised: light-dark(#FFFFFF, #131115);
+  --overlay: light-dark(#FFFFFF, #1A171D);
+  --sunken: light-dark(#F3EFF1, #080709);
+  --field: light-dark(#FFFFFF, #09080A);
+  --table-head: light-dark(#F0EAEC, #191519);
+  --chip-bg: light-dark(#EFECEF, rgba(196, 172, 186, .08));
+  --hover: light-dark(rgba(34, 18, 28, .04), rgba(196, 172, 186, .06));
+  --active: light-dark(rgba(122, 24, 52, .08), rgba(220, 106, 136, .12));
+
+  /* lines */
+  --line-subtle: light-dark(#ECE6E9, rgba(196, 172, 186, .08));
+  --line: light-dark(#E0D8DC, rgba(196, 172, 186, .15));
+  --line-strong: light-dark(#CBBFC5, rgba(196, 172, 186, .26));
+  --ring: light-dark(rgba(28, 15, 22, .06), rgba(196, 172, 186, .11));
+
+  /* text */
+  --text: light-dark(#161318, #EFEBF0);
+  --text-2: light-dark(#4E4550, #B2A6B4);
+  --text-3: light-dark(#6C616F, #8D7F90);
+  --text-on-accent: light-dark(#FFFFFF, #FDF7F8);
+
+  /* cool oxblood accent (wine-garnet with cool plum undertone, AA/AAA contrast) */
+  --accent: light-dark(#7A1834, #DC6A88);
+  --accent-fill: light-dark(#6E142E, #8E1F3F);
+  --accent-fill-hover: light-dark(#580F24, #A8284D);
+  --accent-soft: light-dark(rgba(122, 24, 52, .08), rgba(220, 106, 136, .12));
+  --accent-ring: light-dark(rgba(122, 24, 52, .28), rgba(220, 106, 136, .42));
+
+  /* feedback */
+  --success: light-dark(#0E7A46, #43D396);
+  --warning: light-dark(#8F5D00, #F0C24B);
+  --danger: light-dark(#B91C1C, #FF7A66);
+  --danger-fill: light-dark(#C62828, #D63A2C);
+  --info: light-dark(#1D5FBF, #7CB8FF);
+
+  /* severity — semantic only */
+  --sev-critical: light-dark(#C62828, #FF4D3D);
+  --sev-high: light-dark(#D95016, #F57A2C);
+  --sev-medium: light-dark(#C77F00, #FFB224);
+  --sev-low: light-dark(#1E74C6, #47A3F3);
+  --sev-info: light-dark(#757F94, #8D96AC);
+
+  /* chart series, in order */
+  --series-1: light-dark(#7A1834, #DC6A88);
+  --series-2: light-dark(#0E7E78, #3CC9B8);
+  --series-3: light-dark(#634294, #C09CF2);
+  --series-4: light-dark(#246482, #63C0E8);
+
+  /* depth */
+  --elev-card: 0 0 0 1px var(--line-subtle), 0 2px 10px -4px light-dark(rgba(48, 16, 28, .09), rgba(0, 0, 0, .44));
+  --elev-pop: 0 0 0 1px var(--ring), 0 24px 56px -12px light-dark(rgba(28, 14, 22, .20), rgba(0, 0, 0, .72));
+  --scrim: light-dark(rgba(20, 12, 18, .34), rgba(5, 3, 7, .66));
+
+  /* auth dark panel (always dark) */
+  --art-bg: linear-gradient(160deg, #060507 38%, #1E0B13 74%, #361020 100%);
+  --art-line: rgba(220, 160, 180, .14);
+  --art-text: #F4EFF2;
+  --art-muted: #B8A5B0;
+  --art-accent: #DC6A88;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
