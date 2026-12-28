@@ -14,7 +14,7 @@ import (
 
 type rgb struct{ r, g, b int }
 
-// Cool oxblood design palette matching ui/src/styles/tokens.css
+// Brand design palette matching ui/src/styles/tokens.css
 var (
 	colOxbloodDark = rgb{24, 12, 17}    // #180C11 cover hero
 	colOxblood     = rgb{110, 20, 46}   // #6E142E primary brand fill

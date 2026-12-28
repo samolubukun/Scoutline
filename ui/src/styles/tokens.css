@@ -40,7 +40,7 @@
   --t-fast: 120ms;
   --t: 180ms;
 
-  /* surfaces, back to front — cool neutral whisper to pair with cool oxblood */
+  /* surfaces, back to front */
   --sheet: light-dark(#F8F6F7, #0B0A0C);
   --raised: light-dark(#FFFFFF, #131115);
   --overlay: light-dark(#FFFFFF, #1A171D);
@@ -63,7 +63,7 @@
   --text-3: light-dark(#6C616F, #8D7F90);
   --text-on-accent: light-dark(#FFFFFF, #FDF7F8);
 
-  /* cool oxblood accent (wine-garnet with cool plum undertone, AA/AAA contrast) */
+  /* primary brand accent */
   --accent: light-dark(#7A1834, #DC6A88);
   --accent-fill: light-dark(#6E142E, #8E1F3F);
   --accent-fill-hover: light-dark(#580F24, #A8284D);

@@ -1,6 +1,6 @@
 import type { SVGProps } from 'react';
 
-/** Original geometric emblem for Scoutline: open aperture brackets framing a cool-oxblood sightline diamond. */
+/** Original geometric emblem for Scoutline: open aperture brackets framing a focal sightline diamond. */
 export function LogoMark({ className, ...props }: SVGProps<SVGSVGElement>) {
   return (
     <svg
@@ -46,7 +46,7 @@ export function LogoMark({ className, ...props }: SVGProps<SVGSVGElement>) {
   );
 }
 
-/** Original hero illustration for the dark cool-oxblood sign-in and password setup panel. */
+/** Original hero illustration for the dark sign-in and password setup panel. */
 export function AuthArtwork() {
   return (
     <svg viewBox="0 0 400 260" fill="none" style={{ width: '100%', maxWidth: 400, height: 'auto' }} aria-hidden="true">
