@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scoutline: Zero-setup exposure discovery, prioritized by real exploit risk</title>
+  <meta name="description" content="Single-binary Go vulnerability scanner and exposure manager with embedded React console, CISA KEV & FIRST EPSS risk scoring, agentless SSH/WinRM audits, remote sensors, drift tracking, and branded PDF reports." />
+  <meta name="theme-color" content="#09070B" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238E1F3F'/%3E%3Cpath d='M8.5 14V10.5C8.5 9.395 9.395 8.5 10.5 8.5H14M23.5 18V21.5C23.5 22.605 22.605 23.5 21.5 23.5H18' stroke='%23FDF7F8' stroke-width='2.1' stroke-linecap='square' fill='none'/%3E%3Cpath d='M10.5 21.5L21.5 10.5' stroke='rgba(253,247,248,0.4)' stroke-width='1.5' stroke-linecap='round'/%3E%3Crect x='16' y='11.2' width='6.8' height='6.8' rx='1.2' transform='rotate(45 16 11.2)' fill='%23EE8DA7'/%3E%3Ccircle cx='16' cy='16' r='1.4' fill='%23580F24'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Ambient fixed atmosphere -->
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient__orb ambient__orb--1"></div>
+    <div class="ambient__orb ambient__orb--2"></div>
+    <div class="ambient__grid"></div>
+  </div>
+
+  <!-- Navigation -->
+  <header class="nav" id="nav">
+    <div class="container nav__inner">
+      <a class="brand" href="#top" aria-label="Scoutline home">
+        <svg class="brand__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="navIconFill" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#9A2446" />
+              <stop offset="100%" stop-color="#6E142E" />
+            </linearGradient>
+          </defs>
+          <rect width="32" height="32" rx="8" fill="url(#navIconFill)" />
+          <path d="M8.5 14V10.5C8.5 9.39543 9.39543 8.5 10.5 8.5H14" stroke="#FDF7F8" stroke-width="2.1" stroke-linecap="square" />
+          <path d="M23.5 18V21.5C23.5 22.6046 22.6046 23.5 21.5 23.5H18" stroke="#FDF7F8" stroke-width="2.1" stroke-linecap="square" />
+          <path d="M10.5 21.5L21.5 10.5" stroke="rgba(253, 247, 248, 0.38)" stroke-width="1.5" stroke-linecap="round" />
+          <rect x="16" y="11.2" width="6.8" height="6.8" rx="1.2" transform="rotate(45 16 11.2)" fill="#EE8DA7" />
+          <circle cx="16" cy="16" r="1.4" fill="#580F24" />
+        </svg>
+        <span class="brand__name">Scoutline</span>
+      </a>
+
+      <nav class="nav__links" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#tour">Console Tour</a>
+        <a href="#pipeline">Pipeline</a>
+        <a href="#quickstart">Quick Start</a>
+        <a href="#compare">Compare</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="nav__actions">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle color theme" title="Toggle light/dark theme">
+          <svg class="icon icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg class="icon icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+          </svg>
+        </button>
+        <a class="btn btn--ghost btn--sm nav__gh" href="https://github.com/samolubukun/Scoutline" target="_blank" rel="noopener noreferrer" aria-label="View Scoutline on GitHub">
+          <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+          </svg>
+          <span>GitHub</span>
+        </a>
+        <a class="btn btn--primary btn--sm" href="#quickstart">Get Started</a>
+        <button class="icon-btn nav__burger" id="navBurger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-menu" id="mobileMenu" hidden>
+      <a href="#features">Features</a>
+      <a href="#tour">Console Tour</a>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#quickstart">Quick Start</a>
+      <a href="#compare">Compare</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/samolubukun/Scoutline" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a class="btn btn--primary btn--block" href="#quickstart">Get Started</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" id="top">
+      <div class="hero__rings" aria-hidden="true">
+        <svg viewBox="0 0 1200 640" fill="none">
+          <circle cx="600" cy="300" r="190" stroke="var(--ring-ink)" stroke-width="1" />
+          <circle cx="600" cy="300" r="300" stroke="var(--ring-ink)" stroke-width="1" stroke-dasharray="3 9" />
+          <circle cx="600" cy="300" r="430" stroke="var(--ring-ink-faint)" stroke-width="1" />
+          <line x1="80" y1="300" x2="1120" y2="300" stroke="var(--ring-ink-faint)" stroke-width="1" />
+          <line x1="600" y1="0" x2="600" y2="620" stroke="var(--ring-ink-faint)" stroke-width="1" />
+          <circle cx="410" cy="300" r="3.5" fill="var(--accent)" opacity="0.8" />
+          <circle cx="790" cy="300" r="3.5" fill="var(--accent)" opacity="0.8" />
+          <circle cx="600" cy="110" r="3" fill="var(--accent-soft-solid)" opacity="0.7" />
+        </svg>
+      </div>
+
+      <div class="container hero__inner">
+        <h1 class="hero__title reveal">
+          Zero-setup exposure discovery,<br />
+          <span class="hero__title-accent">prioritized by real exploit risk.</span>
+        </h1>
+
+        <p class="hero__sub reveal">
+          One self-contained Go binary with an embedded React console. Map authorized subnets, fingerprint software across 3,685+ patterns, verify distro backports without agents, and rank CVEs by CISA KEV and FIRST EPSS.
+        </p>
+
+        <div class="hero__cta reveal">
+          <a class="btn btn--primary btn--lg" href="#quickstart">
+            <span>Run in 60 seconds</span>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </a>
+          <a class="btn btn--ghost btn--lg" href="https://github.com/samolubukun/Scoutline" target="_blank" rel="noopener noreferrer">
+            <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+            </svg>
+            <span>View on GitHub</span>
+          </a>
+        </div>
+
+        <div class="cmd-pill reveal" role="group" aria-label="Quick build command">
+          <span class="cmd-pill__prompt">$</span>
+          <code id="heroCmd">go build -o scoutline ./cmd/scoutline &amp;&amp; ./scoutline serve --http</code>
+          <button class="cmd-pill__copy" type="button" data-copy-target="heroCmd" aria-label="Copy command">
+            <span class="copy-label">Copy</span>
+          </button>
+        </div>
+
+        <!-- Live Showcase Browser Frame -->
+        <div class="hero-stage reveal">
+          <div class="hero-stage__glow" aria-hidden="true"></div>
+          <figure class="browser-frame browser-frame--hero" id="heroFrame">
+            <div class="browser-frame__bar">
+              <div class="browser-frame__dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="browser-frame__url">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <rect x="3.5" y="7" width="9" height="6.5" rx="1.5" />
+                  <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
+                </svg>
+                <span>scoutline.northstar.internal/#/overview</span>
+              </div>
+              <div class="browser-frame__tag">LIVE CONSOLE</div>
+            </div>
+            <div class="browser-frame__body">
+              <img
+                id="heroShot"
+                src="assets/shots/02-overview-dark.png"
+                data-dark="assets/shots/02-overview-dark.png"
+                data-light="assets/shots/04-overview-light.png"
+                alt="Scoutline Overview dashboard showing KPIs, severity donut, multi-severity trend chart, advisory feeds, sensor fleet, and detection coverage"
+                width="1440"
+                height="900"
+              />
+            </div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIGNAL RIBBON -->
+    <section class="ribbon" aria-label="Integrated intelligence and standards">
+      <div class="container ribbon__inner">
+        <span class="ribbon__label">Built-in intelligence &amp; standards</span>
+        <div class="ribbon__items">
+          <span>NVD CVE 2.0</span>
+          <span>CISA KEV</span>
+          <span>FIRST EPSS</span>
+          <span>OSV.dev</span>
+          <span>Microsoft MSRC</span>
+          <span>Rapid7 Recog</span>
+          <span>AES-256-GCM</span>
+          <span>HMAC-SHA256</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="stats-band">
+      <div class="container stats-grid reveal">
+        <div class="stat">
+          <div class="stat__num">1</div>
+          <div class="stat__label">Single binary with no database, broker, or root required</div>
+        </div>
+        <div class="stat">
+          <div class="stat__num">3,685</div>
+          <div class="stat__label">Recog XML patterns + 220 YAML product signatures</div>
+        </div>
+        <div class="stat">
+          <div class="stat__num">92</div>
+          <div class="stat__label">Read-only Go &amp; YAML security audit checks</div>
+        </div>
+        <div class="stat">
+          <div class="stat__num">5</div>
+          <div class="stat__label">Report formats: branded PDF, CSV, HTML, MD, TXT</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BENTO FEATURES -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Capabilities</span>
+          <h2>Everything needed to turn raw open ports into calm, actionable decisions.</h2>
+          <p>Engineered for operators who want enterprise prioritization without standing up six containers before the first scan.</p>
+        </div>
+
+        <div class="bento">
+          <!-- Large feature 1 -->
+          <article class="bento-card bento-card--wide reveal">
+            <div class="bento-card__top">
+              <div class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square">
+                  <path d="M12 3l8 4v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7l8-4Z" />
+                  <path d="M9 12l2 2 4-4" />
+                </svg>
+              </div>
+              <span class="chip">0–100 Risk Score</span>
+            </div>
+            <h3>Exploit-first prioritization, not alphabetical CVE noise</h3>
+            <p>Scoutline combines CISA Known Exploited Vulnerabilities (KEV), FIRST EPSS 30-day exploitation probability, and CVSS base scores so real threats rise straight to the top, backed by honest confidence labels (<code>Banner match</code>, <code>Unverified build</code>, <code>Package audit</code>, <code>Verified</code>).</p>
+            <div class="score-demo" aria-hidden="true">
+              <div class="score-row">
+                <span class="score-val score-val--crit">97</span>
+                <div class="score-meta">
+                  <strong>Docker Engine API exposed without TLS</strong>
+                  <span>db-stage-01.northstar.internal:2375 · EPSS 72%</span>
+                </div>
+                <span class="badge-pill badge-pill--crit">CRITICAL</span>
+              </div>
+              <div class="score-row">
+                <span class="score-val score-val--high">93</span>
+                <div class="score-meta">
+                  <strong>CVE-2023-44487 in nginx 1.24.0</strong>
+                  <span>edge-gw-01.northstar.internal:443 · HTTP/2 Rapid Reset</span>
+                </div>
+                <span class="badge-pill badge-pill--kev">CISA KEV</span>
+              </div>
+              <div class="score-row">
+                <span class="score-val score-val--med">64</span>
+                <div class="score-meta">
+                  <strong>CVE-2023-40303 in inetutils</strong>
+                  <span>app-api-01.northstar.internal:22 · SSH package audit</span>
+                </div>
+                <span class="badge-pill badge-pill--pkg">PACKAGE</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Feature 2 -->
+          <article class="bento-card reveal">
+            <div class="bento-card__top">
+              <div class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square">
+                  <path d="M12 2L2 7l10 5 10-5-10-5Z" />
+                  <path d="M2 17l10 5 10-5M2 12l10 5 10-5" />
+                </svg>
+              </div>
+              <span class="chip">Zero Infra</span>
+            </div>
+            <h3>Single binary, instant startup</h3>
+            <p>Embedded React 19 UI, atomic JSON storage, and cross-platform Go builds for Linux, Windows, and macOS. No PostgreSQL, RabbitMQ, or packet capture drivers.</p>
+          </article>
+
+          <!-- Feature 3 -->
+          <article class="bento-card reveal">
+            <div class="bento-card__top">
+              <div class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square">
+                  <rect x="3" y="11" width="18" height="10" rx="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+              </div>
+              <span class="chip">AES-256-GCM</span>
+            </div>
+            <h3>Agentless SSH &amp; WinRM audits</h3>
+            <p>Executes fixed read-only package commands over SSH and WinRM HTTPS, matches OSV &amp; Microsoft advisories, and clears patched distro backports automatically.</p>
+          </article>
+
+          <!-- Feature 4 -->
+          <article class="bento-card reveal">
+            <div class="bento-card__top">
+              <div class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M4.93 4.93a10 10 0 0 0 0 14.14M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+              </div>
+              <span class="chip">Pinned TLS</span>
+            </div>
+            <h3>Outbound remote sensors</h3>
+            <p>Enroll the same binary inside segmented VLANs or VPCs with one command. Zone routing, automatic retry, zero inbound firewall rules, and no data stored on sensors.</p>
+          </article>
+
+          <!-- Feature 5 -->
+          <article class="bento-card reveal">
+            <div class="bento-card__top">
+              <div class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square">
+                  <path d="M3 12h4l3-8 4 16 3-8h4" />
+                </svg>
+              </div>
+              <span class="chip">HMAC-SHA256</span>
+            </div>
+            <h3>Drift detection &amp; webhooks</h3>
+            <p>Every run diffs automatically against the previous baseline to flag new/closed ports and exposures, firing signed Slack, Discord, or JSON alerts on critical risk or drift.</p>
+          </article>
+
+          <!-- Feature 6 -->
+          <article class="bento-card reveal">
+            <div class="bento-card__top">
+              <div class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                  <path d="M14 2v6h6M8 13h8M8 17h5" />
+                </svg>
+              </div>
+              <span class="chip">Pure Go PDF</span>
+            </div>
+            <h3>Branded PDF &amp; multi-format exports</h3>
+            <p>Generate board-ready PDF reports with cover hero, vector emblem, KPI cards, severity bar, and remediation cards, plus CSV, HTML, Markdown, and plain-text digests.</p>
+          </article>
+
+          <!-- Wide feature 7 -->
+          <article class="bento-card bento-card--wide bento-card--horizontal reveal">
+            <div>
+              <div class="bento-card__top">
+                <div class="bento-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square">
+                    <path d="M16 18l6-6-6-6M8 6l-6 6 6 6" />
+                  </svg>
+                </div>
+                <span class="chip">Live YAML Editor</span>
+              </div>
+              <h3>Readable detections you can edit right in the browser</h3>
+              <p>Author custom audit checks and service signatures in plain YAML with instant syntax validation. Safe guardrails forbid redirects, enforce single-host bounds, and cap payloads automatically.</p>
+            </div>
+            <pre class="mini-code" aria-label="Example YAML audit rule"><code><span class="c-k">- id:</span> <span class="c-s">scoutline-http-git-exposed</span>
+  <span class="c-k">title:</span> <span class="c-s">Git metadata exposed</span>
+  <span class="c-k">severity:</span> <span class="c-a">high</span>
+  <span class="c-k">when:</span> { <span class="c-k">http:</span> <span class="c-b">true</span> }
+  <span class="c-k">request:</span> { <span class="c-k">method:</span> GET, <span class="c-k">path:</span> <span class="c-s">'/.git/HEAD'</span> }
+  <span class="c-k">match:</span> { <span class="c-k">status:</span> [<span class="c-b">200</span>], <span class="c-k">body:</span> <span class="c-s">'^ref: refs/'</span> }</code></pre>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE CONSOLE TOUR -->
+    <section class="section section--tinted" id="tour">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Interactive Console Tour</span>
+          <h2>Inspect every real screen before you even clone it.</h2>
+          <p>All captures come directly from the running Scoutline console against a simulated <code>northstar.internal</code> enterprise lab.</p>
+        </div>
+
+        <div class="tour reveal">
+          <div class="tour__tabs" role="tablist" aria-label="Console views">
+            <button role="tab" type="button" aria-selected="true" data-shot="assets/shots/02-overview-dark.png" data-url="#/overview" data-caption="Overview: Executive KPIs, severity donut, multi-severity trend chart, advisory feed sync, sensor fleet, and detection coverage.">Overview</button>
+            <button role="tab" type="button" aria-selected="false" data-shot="assets/shots/05-exposures.png" data-url="#/exposures" data-caption="Exposures: Ranked by risk score, CISA KEV, and EPSS with structured query filters, bulk triage, and branded PDF/CSV/HTML/MD/TXT exports.">Exposures</button>
+            <button role="tab" type="button" aria-selected="false" data-shot="assets/shots/06-exposures-grouped.png" data-url="#/exposures" data-caption="Exposures (Grouped): Collapse identical CVEs and misconfigurations across multiple hosts into a single prioritized row.">Grouped</button>
+            <button role="tab" type="button" aria-selected="false" data-shot="assets/shots/09-assets.png" data-url="#/assets" data-caption="Assets: Host inventory with OS fingerprints, open ports, environment tags, quick filters, and CSV export.">Assets</button>
+            <button role="tab" type="button" aria-selected="false" data-shot="assets/shots/10-asset-detail.png" data-url="#/assets/10.24.10.12" data-caption="Asset Detail: Per-host severity strip, stacked distribution bar, inline tag editor, services, history, and one-click PDF report.">Asset Detail</button>
+            <button role="tab" type="button" aria-selected="false" data-shot="assets/shots/12-assessment-drift.png" data-url="#/assessments/20261228-071000-e9a4c1" data-caption="Assessment Drift: Automatic comparison against the previous run showing new/closed ports and new/resolved exposures.">Drift</button>
+            <button role="tab" type="button" aria-selected="false" data-shot="assets/shots/14-sensors.png" data-url="#/sensors" data-caption="Remote Sensors: Outbound-only HTTPS collectors with pinned TLS and CIDR zone routing for segmented environments.">Sensors</button>
+            <button role="tab" type="button" aria-selected="false" data-shot="assets/shots/15-credentials.png" data-url="#/credentials" data-caption="Credentials: AES-256-GCM encrypted read-only SSH and WinRM identities for agentless package inventory checks.">Credentials</button>
+            <button role="tab" type="button" aria-selected="false" data-shot="assets/shots/16-detections.png" data-url="#/detections" data-caption="Detections: Browse 92 checks, 220 YAML signatures, 3,685 Recog patterns, and validate custom YAML rules live.">Detections</button>
+            <button role="tab" type="button" aria-selected="false" data-shot="assets/shots/18-access-webhooks.png" data-url="#/access" data-caption="Access & Webhooks: Multi-user RBAC, X-API-Key automation tokens, and HMAC-SHA256 signed Slack/Discord/JSON webhooks.">Webhooks</button>
+            <button role="tab" type="button" aria-selected="false" data-shot="assets/shots/01-sign-in.png" data-url="#/sign-in" data-caption="Sign In: Calm dual-column cool-oxblood authentication screen with no exposed bootstrap hints or default credentials.">Sign In</button>
+          </div>
+
+          <figure class="browser-frame tour__frame">
+            <div class="browser-frame__bar">
+              <div class="browser-frame__dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <div class="browser-frame__url">
+                <span id="tourUrl">scoutline.northstar.internal/#/overview</span>
+              </div>
+              <button class="browser-frame__zoom" id="tourZoom" type="button" aria-label="Open full-size preview">Expand</button>
+            </div>
+            <div class="browser-frame__body tour__viewport">
+              <img id="tourImg" src="assets/shots/02-overview-dark.png" alt="Scoutline Overview dashboard" />
+            </div>
+            <figcaption class="tour__caption" id="tourCaption">
+              Overview: Executive KPIs, severity donut, multi-severity trend chart, advisory feed sync, sensor fleet, and detection coverage.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6-STAGE PIPELINE -->
+    <section class="section" id="pipeline">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Assessment Pipeline</span>
+          <h2>Six deterministic stages. Safe before the first packet leaves the host.</h2>
+          <p>Select any stage to see exactly what Scoutline executes and the guardrails enforcing it.</p>
+        </div>
+
+        <div class="pipeline reveal">
+          <div class="pipeline__steps" role="tablist" aria-label="Pipeline stages">
+            <button class="pipe-step" type="button" role="tab" aria-selected="true" data-stage="0">
+              <span class="pipe-step__num">01</span>
+              <span class="pipe-step__name">Boundary Gate</span>
+            </button>
+            <button class="pipe-step" type="button" role="tab" aria-selected="false" data-stage="1">
+              <span class="pipe-step__num">02</span>
+              <span class="pipe-step__name">Discovery</span>
+            </button>
+            <button class="pipe-step" type="button" role="tab" aria-selected="false" data-stage="2">
+              <span class="pipe-step__num">03</span>
+              <span class="pipe-step__name">Fingerprinting</span>
+            </button>
+            <button class="pipe-step" type="button" role="tab" aria-selected="false" data-stage="3">
+              <span class="pipe-step__num">04</span>
+              <span class="pipe-step__name">Safe Audits</span>
+            </button>
+            <button class="pipe-step" type="button" role="tab" aria-selected="false" data-stage="4">
+              <span class="pipe-step__num">05</span>
+              <span class="pipe-step__name">Advisory Match</span>
+            </button>
+            <button class="pipe-step" type="button" role="tab" aria-selected="false" data-stage="5">
+              <span class="pipe-step__num">06</span>
+              <span class="pipe-step__name">Risk Scoring</span>
+            </button>
+          </div>
+
+          <div class="pipeline__panel" id="pipePanel" role="tabpanel">
+            <span class="chip" id="pipeChip">STAGE 01 · PRE-EGRESS</span>
+            <h3 id="pipeTitle">Strict CIDR &amp; DNS boundary enforcement</h3>
+            <p id="pipeDesc">Every target IP, CIDR (up to /16 IPv4 or /112 IPv6), and hostname must match your declared Boundaries allowlist. Hostnames are resolved and every resolved IP is verified inside allowed ranges before any probe is transmitted. Unknown YAML keys fail fast.</p>
+            <div class="pipeline__meta" id="pipeMeta">
+              <span><strong>Guardrail:</strong> Zero out-of-scope egress</span>
+              <span><strong>Bypass:</strong> Not permitted</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TERMINAL QUICK START -->
+    <section class="section section--tinted" id="quickstart">
+      <div class="container split-cta">
+        <div class="reveal">
+          <span class="eyebrow">Quick Start</span>
+          <h2>Up and scanning in under a minute.</h2>
+          <p class="lead">Build one static binary with Go 1.26+, launch the local console, declare your authorized boundaries, and run your first assessment with no external services required.</p>
+
+          <ul class="check-list">
+            <li>Bootstrap credentials printed safely to stdout on first start</li>
+            <li>Self-signed TLS out of the box (or <code>--http</code> on loopback)</li>
+            <li>Local NVD, KEV, EPSS, OSV &amp; MSRC feeds with air-gapped mirror URLs</li>
+            <li>Full versioned REST API under <code>/api/v1/</code> with <code>X-API-Key</code> tokens</li>
+          </ul>
+
+          <div class="split-cta__actions">
+            <a class="btn btn--primary" href="https://github.com/samolubukun/Scoutline/blob/main/docs/GUIDE.md" target="_blank" rel="noopener noreferrer">Read Technical Guide</a>
+            <a class="btn btn--ghost" href="https://github.com/samolubukun/Scoutline/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer">Third-Party Notices</a>
+          </div>
+        </div>
+
+        <div class="terminal reveal">
+          <div class="terminal__bar">
+            <div class="browser-frame__dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="terminal__tabs" role="tablist" aria-label="Command examples">
+              <button type="button" role="tab" aria-selected="true" data-term="serve">Build &amp; Serve</button>
+              <button type="button" role="tab" aria-selected="false" data-term="scan">CLI Scan</button>
+              <button type="button" role="tab" aria-selected="false" data-term="sensor">Remote Sensor</button>
+            </div>
+            <button class="terminal__copy" type="button" id="termCopy">Copy</button>
+          </div>
+          <pre class="terminal__body"><code id="termCode"></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPARE + SECURITY -->
+    <section class="section" id="compare">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Design Trade-Offs</span>
+          <h2>Built for speed, clarity, and safety first.</h2>
+          <p>How Scoutline compares with traditional multi-container vulnerability suites.</p>
+        </div>
+
+        <div class="table-card reveal">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Area</th>
+                <th class="col-hl">Scoutline</th>
+                <th>Heavyweight suites (e.g., OpenVAS)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Deployment</strong></td>
+                <td class="col-hl">Single Go binary, embedded UI, zero external DB</td>
+                <td>Multi-container stack and lengthy initial feed sync</td>
+              </tr>
+              <tr>
+                <td><strong>Detection model</strong></td>
+                <td class="col-hl">Bulk CPE correlation + 3,685 Recog rules + live YAML editor</td>
+                <td>Individual per-CVE plugin library (100k+ NVTs)</td>
+              </tr>
+              <tr>
+                <td><strong>Prioritization</strong></td>
+                <td class="col-hl">0–100 score led by CISA KEV &amp; FIRST EPSS</td>
+                <td>Primarily CVSS-centered reporting</td>
+              </tr>
+              <tr>
+                <td><strong>False positives</strong></td>
+                <td class="col-hl">Flags distro backports &amp; clears via SSH/WinRM inventory</td>
+                <td>Requires manual triage or extensive tuning</td>
+              </tr>
+              <tr>
+                <td><strong>Modern ops</strong></td>
+                <td class="col-hl">Drift diff, HMAC webhooks, RBAC, API keys, branded PDF</td>
+                <td>Often requires external integrations or paid tiers</td>
+              </tr>
+              <tr>
+                <td><strong>Coverage scope</strong></td>
+                <td class="col-hl">Core Linux/Windows, web/DNS hygiene, cloud &amp; DB exposure</td>
+                <td>Broader legacy/desktop authenticated plugin catalog</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="trust-grid reveal">
+          <div class="trust-item">
+            <strong>Read-only guarantees</strong>
+            <span>No exploitation, no brute-forcing, HTTP redirects disabled, raw TCP payloads capped at 1 KB.</span>
+          </div>
+          <div class="trust-item">
+            <strong>Per-host rate limiting</strong>
+            <span>Global and per-target-IP token buckets protect fragile services and embedded hardware.</span>
+          </div>
+          <div class="trust-item">
+            <strong>Encrypted credential vault</strong>
+            <span>SSH &amp; WinRM secrets sealed with AES-256-GCM at rest and never returned to the browser.</span>
+          </div>
+          <div class="trust-item">
+            <strong>Air-gap friendly</strong>
+            <span>Override every advisory feed URL via environment variable or set to <code>off</code>.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section section--tinted" id="faq">
+      <div class="container faq-wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow">FAQ</span>
+          <h2>Common questions from security teams.</h2>
+        </div>
+
+        <div class="faq reveal">
+          <details class="faq__item" open>
+            <summary>Does Scoutline send target IPs or hostnames to external APIs?</summary>
+            <p>No. Advisory feeds (NVD, CISA KEV, FIRST EPSS, OSV, MSRC) download in bulk to your local data directory. Even if you use NVD fallback before the initial sync finishes, only product names are queried, never your target IP addresses, hostnames, or banners.</p>
+          </details>
+          <details class="faq__item">
+            <summary>Can Scoutline safely run against production networks?</summary>
+            <p>Yes, within authorized boundaries. Every check is strictly read-only, skips exploitation and credential guessing, avoids raw printer ports (9100–9107) and ICS ports by default, and enforces both global and per-IP token-bucket rate limits. Pass <code>--gentle</code> for serial 20 req/s pacing or <code>--passive</code> to skip active follow-up checks entirely.</p>
+          </details>
+          <details class="faq__item">
+            <summary>How do remote sensors handle segmented VLANs or private VPCs?</summary>
+            <p>Remote sensors use the exact same binary. They connect outbound over HTTPS with pinned TLS keys, requiring zero inbound firewall ports and zero internet access on the sensor. Target slices route to matching CIDR zones automatically and keep no scan results or credentials on disk.</p>
+          </details>
+          <details class="faq__item">
+            <summary>Does it require Docker, PostgreSQL, or administrator privileges?</summary>
+            <p>No. Scoutline runs as a single unprivileged Go binary with its React console embedded directly inside. TCP connect probes and 8 common UDP checks work without root or packet-capture drivers.</p>
+          </details>
+          <details class="faq__item">
+            <summary>What license is Scoutline released under?</summary>
+            <p>Scoutline is licensed under the Apache License 2.0. Bundled third-party components (Rapid7 Recog under BSD-2-Clause, Montserrat and JetBrains Mono under OFL-1.1, Lucide under ISC, and Go modules) are documented in <code>THIRD_PARTY_NOTICES.md</code>.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="section">
+      <div class="container">
+        <div class="cta-banner reveal">
+          <div class="cta-banner__glow" aria-hidden="true"></div>
+          <svg class="cta-banner__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#8E1F3F" />
+            <path d="M8.5 14V10.5C8.5 9.39543 9.39543 8.5 10.5 8.5H14" stroke="#FDF7F8" stroke-width="2.1" stroke-linecap="square" />
+            <path d="M23.5 18V21.5C23.5 22.6046 22.6046 23.5 21.5 23.5H18" stroke="#FDF7F8" stroke-width="2.1" stroke-linecap="square" />
+            <path d="M10.5 21.5L21.5 10.5" stroke="rgba(253, 247, 248, 0.38)" stroke-width="1.5" stroke-linecap="round" />
+            <rect x="16" y="11.2" width="6.8" height="6.8" rx="1.2" transform="rotate(45 16 11.2)" fill="#EE8DA7" />
+            <circle cx="16" cy="16" r="1.4" fill="#580F24" />
+          </svg>
+          <h2>Clarity across your entire attack surface, in one binary.</h2>
+          <p>Deploy Scoutline on a laptop, internal VM, or segmented VPC in seconds. Strict boundaries, honest risk scores, zero operational drag.</p>
+          <div class="cta-banner__actions">
+            <a class="btn btn--primary btn--lg" href="https://github.com/samolubukun/Scoutline" target="_blank" rel="noopener noreferrer">
+              <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+              </svg>
+              <span>View on GitHub</span>
+            </a>
+            <a class="btn btn--ghost btn--lg" href="https://github.com/samolubukun/Scoutline/blob/main/docs/GUIDE.md" target="_blank" rel="noopener noreferrer">Read the Docs</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <a class="brand" href="#top">
+          <svg class="brand__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#6E142E" />
+            <path d="M8.5 14V10.5C8.5 9.39543 9.39543 8.5 10.5 8.5H14" stroke="#FDF7F8" stroke-width="2.1" stroke-linecap="square" />
+            <path d="M23.5 18V21.5C23.5 22.6046 22.6046 23.5 21.5 23.5H18" stroke="#FDF7F8" stroke-width="2.1" stroke-linecap="square" />
+            <path d="M10.5 21.5L21.5 10.5" stroke="rgba(253, 247, 248, 0.38)" stroke-width="1.5" stroke-linecap="round" />
+            <rect x="16" y="11.2" width="6.8" height="6.8" rx="1.2" transform="rotate(45 16 11.2)" fill="#EE8DA7" />
+            <circle cx="16" cy="16" r="1.4" fill="#580F24" />
+          </svg>
+          <span class="brand__name">Scoutline</span>
+        </a>
+        <p class="footer__note">Built by <a class="footer__author" href="https://samuelolubukun.com" target="_blank" rel="noopener noreferrer">Samuel Olubukun</a> · This product uses the NVD API but is not endorsed or certified by the NVD.</p>
+      </div>
+      <div class="footer__cols" aria-label="Footer navigation">
+        <div class="footer__col">
+          <span class="footer__heading">Product</span>
+          <a href="#features">Features</a>
+          <a href="#tour">Console Tour</a>
+          <a href="#pipeline">Pipeline</a>
+          <a href="https://github.com/samolubukun/Scoutline" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+        <div class="footer__col">
+          <span class="footer__heading">Resources</span>
+          <a href="https://github.com/samolubukun/Scoutline/blob/main/docs/GUIDE.md" target="_blank" rel="noopener noreferrer">Technical Guide</a>
+          <a href="https://github.com/samolubukun/Scoutline/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer">Third-Party Notices</a>
+          <a href="https://github.com/samolubukun/Scoutline/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache 2.0 License</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox modal for full-size screenshots -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Full-size screenshot preview">
+    <button class="lightbox__close" id="lightboxClose" type="button" aria-label="Close preview">×</button>
+    <img id="lightboxImg" src="" alt="" />
+    <p id="lightboxCap"></p>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
