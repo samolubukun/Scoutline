@@ -1,0 +1,6 @@
+/dist/
+/web/dist/
+/ui/node_modules/
+/scoutline
+/scoutline.exe
+*.yaml.local
