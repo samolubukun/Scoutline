@@ -42,7 +42,7 @@
   src: url("assets/fonts/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2") format("woff2");
 }
 
-/* ── Cool Oxblood Design Tokens ──────────────────────────────────────────── */
+/* ── Design Tokens ───────────────────────────────────────────────────────── */
 :root {
   --font-sans: "Montserrat", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -110,7 +110,7 @@ html[data-theme="light"] {
   --ok: #0E7A46;
 }
 
-/* ── Custom Slim Scrollbars (Sage oxblood tokens) ────────────────────────── */
+/* ── Custom Slim Scrollbars ──────────────────────────────────────────────── */
 * {
   scrollbar-width: thin;
   scrollbar-color: rgba(244, 239, 242, 0.20) transparent;

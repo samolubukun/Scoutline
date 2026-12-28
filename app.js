@@ -173,14 +173,16 @@
 
   // Terminal Tabs
   const termSnippets = {
-    serve: `# Build the single binary (UI embedded)
+    serve: `# Clone the repository
+git clone https://github.com/samolubukun/Scoutline.git
+cd Scoutline
+
+# Build the embedded React console, then compile Go
+cd ui && pnpm install && pnpm run build && cd ..
 go build -o scoutline ./cmd/scoutline
 
-# Start locally on loopback (or drop --http for HTTPS)
-./scoutline serve --http
-
-# Print initial bootstrap password anytime before changing it
-./scoutline initial-password`,
+# Start locally on loopback (omit --http for HTTPS)
+./scoutline serve --http`,
     scan: `# Run a scoped assessment from the CLI
 ./scoutline scan --scope scope.yaml 10.24.10.0/24 10.24.20.0/24
 
