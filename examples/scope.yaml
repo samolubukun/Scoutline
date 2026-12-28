@@ -1,0 +1,51 @@
+# Scoutline Authorized Scope Allowlist
+# ============================================================================
+# Every scan target must fall inside this allowlist before any packet is sent.
+# Copy this file (for example to scope.yaml.local, which is gitignored) and
+# replace the RFC 5737 / RFC 3849 documentation entries with assets you own
+# or have written permission to scan.
+#
+# Strict schema: ONLY `networks:` and `domains:` are accepted. Any unknown or
+# misspelled key fails validation immediately so rules are never skipped.
+#
+# Limits:
+#   - `networks:` is REQUIRED (a domains-only scope is refused).
+#   - Per-target CIDR expansion is capped at 65,536 hosts (/16 IPv4, /112 IPv6).
+#   - To skip specific hosts inside an allowed range (printers, fragile gear),
+#     pass --skip 192.0.2.5,192.0.2.20/30 when running `scoutline scan`.
+#
+# Usage:
+#   scoutline scan --scope scope.yaml.local 192.0.2.0/24
+#   scoutline scan --scope scope.yaml.local --skip 192.0.2.1 --gentle app.example.com
+# ============================================================================
+
+networks:
+  # IPv4 subnet (up to /16 per scan target)
+  - 192.0.2.0/24
+
+  # Single IPv4 host (treated as /32)
+  - 198.51.100.10
+
+  # Private lab / internal RFC 1918 examples (uncomment and customize)
+  # - 10.20.0.0/24
+  # - 172.16.10.0/24
+
+  # IPv6 subnet (up to /112 per scan target) and single host (/128)
+  - 2001:db8:1::/112
+  - 2001:db8:2::10
+
+# Optional hostname allowlist.
+# Hostnames are matched case-insensitively (trailing dots stripped).
+# Every IP a hostname resolves to MUST also fall inside `networks:` above;
+# if DNS returns an address outside `networks:`, the scan is refused.
+domains:
+  # Exact hostname only (does NOT match sub.example.com)
+  - example.com
+
+  # Wildcard subdomains only (matches api.example.com, NOT bare example.com)
+  # Quote wildcard patterns so YAML does not treat `*` as an alias.
+  - "*.example.com"
+
+  # Additional internal or staging domain examples
+  # - "lab.internal"
+  # - "*.staging.example.com"
