@@ -24,6 +24,7 @@
 <p align="center">
   <strong>Zero-setup exposure discovery, prioritized by real-world exploit risk.</strong><br />
   <br />
+  <a href="https://samolubukun.github.io/Scoutline/">Live Site</a> ·
   <a href="#screenshots">Screenshots</a> ·
   <a href="#highlights">Highlights</a> ·
   <a href="#quick-start">Quick Start</a> ·
