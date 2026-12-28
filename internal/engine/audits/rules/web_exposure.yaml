@@ -1,0 +1,293 @@
+#
+# Files and pages a web server should not show to anyone. Each check sends
+# one GET (or HEAD) and never repeats what it read in the finding: the
+# evidence says what was found, not its contents. Format: docs/checks.md.
+
+- id: scoutline-http-git-exposed
+  title: Git repository exposed on the web server
+  severity: medium
+  cvss: 5.3
+  when: {http: true}
+  request: {method: GET, path: '/.git/HEAD'}
+  match: {status: [200], body: '^ref: refs/'}
+  evidence: the file is a Git HEAD reference
+  remediation: Remove the .git folder from the web root, or deny paths starting with /.git; anyone can download the source code and its history, often with passwords in it.
+
+- id: scoutline-http-svn-exposed
+  title: Subversion working copy exposed on the web server
+  severity: medium
+  cvss: 5.3
+  when: {http: true}
+  request: {method: GET, path: '/.svn/entries'}
+  match: {status: [200], body: '^(?:\d+\s*$|<\?xml[^>]*>\s*<wc-entries)'}
+  remediation: Remove .svn folders from the web root, or deny paths containing /.svn.
+
+- id: scoutline-http-env-exposed
+  title: Environment file (.env) exposed on the web server
+  severity: high
+  cvss: 7.5
+  when: {http: true}
+  request: {method: GET, path: '/.env'}
+  match: {status: [200], body: '(?m)^(?:APP_KEY|DB_PASSWORD|DB_HOST|DATABASE_URL|SECRET_KEY|AWS_SECRET_ACCESS_KEY|MAIL_PASSWORD)\s*='}
+  evidence: the file holds application settings such as keys or database passwords (not copied here)
+  remediation: Move .env out of the web root, deny dotfiles in the web server, and change every secret the file held.
+
+- id: scoutline-http-ds-store
+  title: macOS .DS_Store file exposed
+  severity: low
+  cvss: 3.7
+  when: {http: true}
+  request: {method: GET, path: '/.DS_Store'}
+  match: {status: [200], body: '^\x00\x00\x00\x01Bud1'}
+  remediation: Delete .DS_Store files from the web root and deny dotfiles; they list the folder's file names.
+
+- id: scoutline-http-apache-status
+  title: Apache server-status page exposed
+  severity: medium
+  cvss: 5.3
+  when: {http: true}
+  request: {method: GET, path: '/server-status'}
+  match: {status: [200], body: '(?i)<title>Apache Status</title>'}
+  remediation: Allow /server-status only from localhost or your monitoring hosts (Require local); it shows client addresses and requested URLs.
+
+- id: scoutline-http-apache-info
+  title: Apache server-info page exposed
+  severity: medium
+  cvss: 5.3
+  when: {http: true}
+  request: {method: GET, path: '/server-info'}
+  match: {status: [200], body: '(?i)<title>Server Information</title>'}
+  remediation: Allow /server-info only from localhost, or turn mod_info off; it shows the whole server configuration.
+
+- id: scoutline-http-nginx-status
+  title: nginx stub_status page exposed
+  severity: low
+  cvss: 3.7
+  when: {http: true}
+  request: {method: GET, path: '/nginx_status'}
+  match: {status: [200], body: '^Active connections: \d+'}
+  remediation: Allow the status page only from your monitoring hosts.
+
+- id: scoutline-http-phpinfo
+  title: phpinfo() page exposed
+  severity: medium
+  cvss: 5.3
+  when: {http: true}
+  request: {method: GET, path: '/phpinfo.php'}
+  match: {status: [200], body: '(?i)<title>(?:phpinfo\(\)|PHP \d[\d.]* - phpinfo\(\))</title>'}
+  remediation: Delete phpinfo pages from production servers; they show the PHP setup, paths and environment variables.
+
+- id: scoutline-http-directory-listing
+  title: Directory listing enabled
+  severity: low
+  cvss: 3.7
+  when: {http: true, body: '(?i)<title>Index of /'}
+  match: {body: '(?i)<h1>Index of /'}
+  evidence: the root page is a generated file listing
+  remediation: Turn automatic listings off (Apache Options -Indexes; nginx autoindex off) and put an index page in place.
+
+- id: scoutline-http-spring-actuator-env
+  title: Spring Boot actuator env endpoint exposed
+  severity: high
+  cvss: 7.5
+  when: {http: true}
+  request: {method: GET, path: '/actuator/env'}
+  match: {status: [200], body: '"propertySources"\s*:'}
+  evidence: the endpoint returned the application's configuration (not copied here)
+  remediation: Expose only the health actuator endpoint publicly (management.endpoints.web.exposure.include=health) and protect the rest with authentication.
+
+- id: scoutline-http-spring-actuator-heapdump
+  title: Spring Boot actuator heapdump endpoint exposed
+  severity: high
+  cvss: 7.5
+  when: {http: true}
+  request: {method: HEAD, path: '/actuator/heapdump'}
+  match: {status: [200], header: '(?mi)^Content-Type: application/octet-stream'}
+  remediation: Turn the heapdump endpoint off or require authentication; a heap dump holds passwords and session tokens.
+
+- id: scoutline-http-jolokia
+  title: Jolokia JMX bridge exposed
+  severity: high
+  cvss: 7.5
+  when: {http: true}
+  request: {method: GET, path: '/jolokia/version'}
+  match: {status: [200], body: '"agent"\s*:\s*"\d'}
+  remediation: Require authentication for Jolokia or remove it; JMX access can reconfigure and often take over the Java application.
+
+- id: scoutline-http-pprof
+  title: Go pprof debug endpoint exposed
+  severity: medium
+  cvss: 5.3
+  when: {http: true}
+  request: {method: GET, path: '/debug/pprof/'}
+  match: {status: [200], body: '(?i)<title>/debug/pprof/</title>'}
+  remediation: Serve net/http/pprof only on a private listener; it shows memory contents and can slow the service.
+
+- id: scoutline-http-swagger
+  title: API documentation (Swagger or OpenAPI) exposed
+  severity: info
+  when: {http: true}
+  request: {method: GET, path: '/swagger-ui/index.html'}
+  match: {status: [200], body: '(?i)<title>Swagger UI'}
+  remediation: Check that the documented API requires authentication; publish API documentation only where intended.
+
+- id: scoutline-http-wp-user-enum
+  title: WordPress lists its user names
+  severity: low
+  cvss: 5.3
+  when: {http: true, product: '^WordPress$'}
+  request: {method: GET, path: '/wp-json/wp/v2/users'}
+  match: {status: [200], body: '^\[\s*\{\s*"id"\s*:\s*\d+.*"slug"'}
+  remediation: Hide the users endpoint from anonymous visitors (a security plugin or a rest_endpoints filter); user names make password guessing easier.
+
+- id: scoutline-http-wp-xmlrpc
+  title: WordPress XML-RPC enabled
+  severity: low
+  cvss: 3.7
+  when: {http: true, product: '^WordPress$'}
+  request: {method: GET, path: '/xmlrpc.php'}
+  match: {status: [405, 200], body: 'XML-RPC server accepts POST requests only'}
+  remediation: Turn XML-RPC off if no client needs it; it allows many password guesses per request and pingback abuse.
+
+- id: scoutline-http-tomcat-manager
+  title: Tomcat Manager reachable
+  severity: medium
+  cvss: 5.3
+  when: {http: true}
+  request: {method: GET, path: '/manager/html'}
+  match: {status: [401, 403], header: '(?mi)^Www-Authenticate: Basic realm="Tomcat Manager Application"'}
+  remediation: Allow the Tomcat Manager only from administrators' addresses (RemoteAddrValve) or remove it; it deploys code once a password is guessed.
+
+- id: scoutline-http-basic-cleartext
+  title: Password prompt over plain HTTP
+  severity: low
+  cvss: 4.8
+  when: {http: true, tls: false}
+  match: {header: '(?mi)^WWW-Authenticate:[ \t]*Basic'}
+  evidence: the server asks for HTTP Basic credentials without TLS
+  remediation: Serve this site over HTTPS only; Basic authentication over HTTP sends the password in clear text.
+
+- id: scoutline-http-cors-any-origin-credentials
+  title: CORS allows any origin with credentials
+  severity: medium
+  cvss: 6.5
+  when: {http: true}
+  request: {method: GET, path: '/', headers: {Origin: 'https://scoutline-cors-test.invalid'}}
+  match: {header: '(?mi)^Access-Control-Allow-Origin: https://scoutline-cors-test\.invalid\s*$(?s:.*)(?mi:^Access-Control-Allow-Credentials: true)|(?mi)^Access-Control-Allow-Credentials: true(?s:.*)(?mi:^Access-Control-Allow-Origin: https://scoutline-cors-test\.invalid)'}
+  evidence: the server reflected an untrusted Origin and allowed credentials
+  remediation: Allow only your own origins in Access-Control-Allow-Origin when credentials are allowed.
+
+- id: scoutline-http-no-hsts
+  title: HTTPS site without Strict-Transport-Security
+  severity: info
+  when: {http: true, tls: true}
+  match: {not_header: '(?mi)^Strict-Transport-Security:'}
+  evidence: the answer to GET / has no Strict-Transport-Security header
+  remediation: Send Strict-Transport-Security (max-age of at least six months) so browsers always use HTTPS.
+
+- id: scoutline-http-hg-exposed
+  title: Mercurial repository exposed on the web server
+  severity: medium
+  cvss: 5.3
+  when: {http: true}
+  request: {method: GET, path: '/.hg/requires'}
+  match: {status: [200], body: '(?m)^(?:revlogv1|dotencode|store|fncache)\s*$'}
+  evidence: the file contains Mercurial repository format markers
+  remediation: Remove the .hg directory from the web root or deny requests matching /.hg.
+
+- id: scoutline-http-bzr-exposed
+  title: Bazaar repository exposed on the web server
+  severity: medium
+  cvss: 5.3
+  when: {http: true}
+  request: {method: GET, path: '/.bzr/README'}
+  match: {status: [200], body: 'This is a Bazaar control directory'}
+  evidence: Bazaar control metadata is readable over HTTP
+  remediation: Remove the .bzr directory from the web root or deny dotfiles in web server configuration.
+
+- id: scoutline-http-composer-lock
+  title: PHP composer.lock file exposed
+  severity: low
+  cvss: 3.7
+  when: {http: true}
+  request: {method: GET, path: '/composer.lock'}
+  match: {status: [200], body: '"_readme"\s*:.*"packages"\s*:'}
+  evidence: dependency lockfile returned exact installed library versions
+  remediation: Deny web access to composer.lock and composer.json; keep dependency manifests outside the document root.
+
+- id: scoutline-http-package-json
+  title: Node.js package.json file exposed
+  severity: low
+  cvss: 3.7
+  when: {http: true}
+  request: {method: GET, path: '/package.json'}
+  match: {status: [200], body: '"(?:dependencies|devDependencies)"\s*:\s*\{'}
+  evidence: application manifest exposed dependency versions (not copied here)
+  remediation: Serve only compiled static assets and deny access to package.json and lockfiles.
+
+- id: scoutline-http-crossdomain-wildcard
+  title: Overly permissive crossdomain.xml policy
+  severity: low
+  cvss: 4.3
+  when: {http: true}
+  request: {method: GET, path: '/crossdomain.xml'}
+  match: {status: [200], body: '(?is)<allow-access-from[^>]*domain="\*"'}
+  evidence: crossdomain.xml grants wildcard cross-domain access
+  remediation: Remove unused crossdomain.xml files or restrict allowed domains explicitly.
+
+- id: scoutline-http-backup-sql
+  title: SQL backup file exposed on the web server
+  severity: high
+  cvss: 7.5
+  when: {http: true}
+  request: {method: HEAD, path: '/backup.sql'}
+  match: {status: [200], header: '(?mi)^Content-Type:\s*(?:application/(?:sql|octet-stream|x-sql)|text/plain)'}
+  evidence: HTTP HEAD confirmed /backup.sql is publicly downloadable (contents not fetched)
+  remediation: Remove database dumps from the web root immediately and store backups outside public directories with restricted permissions.
+
+- id: scoutline-http-dump-sql
+  title: Database dump (dump.sql) exposed on the web server
+  severity: high
+  cvss: 7.5
+  when: {http: true}
+  request: {method: HEAD, path: '/dump.sql'}
+  match: {status: [200], header: '(?mi)^Content-Type:\s*(?:application/(?:sql|octet-stream|x-sql)|text/plain)'}
+  evidence: HTTP HEAD confirmed /dump.sql is publicly downloadable (contents not fetched)
+  remediation: Remove dump.sql from the web root immediately and block common backup extensions (.sql, .bak, .old) at the web server.
+
+- id: scoutline-http-wp-readme
+  title: WordPress readme.html discloses version
+  severity: info
+  when: {http: true, product: '^WordPress$'}
+  request: {method: GET, path: '/readme.html'}
+  match: {status: [200], body: '(?i)WordPress.*Semantic Personal Publishing Platform'}
+  evidence: default WordPress readme.html page is accessible
+  remediation: Restrict or remove /readme.html so the exact WordPress version is not advertised unnecessarily.
+
+- id: scoutline-http-wp-debug-log
+  title: WordPress debug.log exposed
+  severity: medium
+  cvss: 5.3
+  when: {http: true, product: '^WordPress$'}
+  request: {method: HEAD, path: '/wp-content/debug.log'}
+  match: {status: [200], header: '(?mi)^Content-Type:\s*text/plain'}
+  evidence: HTTP HEAD confirmed /wp-content/debug.log is publicly readable (contents not fetched)
+  remediation: Disable WP_DEBUG_LOG in production or block public access to *.log files inside wp-content.
+
+- id: scoutline-http-drupal-changelog
+  title: Drupal CHANGELOG.txt exposes core version
+  severity: info
+  when: {http: true, product: '^Drupal$'}
+  request: {method: GET, path: '/CHANGELOG.txt'}
+  match: {status: [200], body: '(?m)^Drupal \d+\.\d+'}
+  evidence: CHANGELOG.txt reveals the installed Drupal version
+  remediation: Deny HTTP access to CHANGELOG.txt and other core documentation files.
+
+- id: scoutline-http-joomla-manifest
+  title: Joomla manifest exposes version
+  severity: info
+  when: {http: true, product: '^Joomla$'}
+  request: {method: GET, path: '/administrator/manifests/files/joomla.xml'}
+  match: {status: [200], body: '(?is)<extension[^>]*>.*<version>\d+\.\d+'}
+  evidence: Joomla XML manifest is publicly readable
+  remediation: Restrict access to /administrator/manifests/ at the web server or reverse proxy.
