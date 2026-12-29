@@ -275,6 +275,8 @@ export function FindingsPage({
             <a className="btn btn--ghost btn--sm" href={`/api/v1/exports/exposures?format=html&state=${encodeURIComponent(stateFilter)}`}>HTML</a>
             <a className="btn btn--ghost btn--sm" href={`/api/v1/exports/exposures?format=md&state=${encodeURIComponent(stateFilter)}`}>MD</a>
             <a className="btn btn--ghost btn--sm" href={`/api/v1/exports/exposures?format=txt&state=${encodeURIComponent(stateFilter)}`}>TXT</a>
+            <a className="btn btn--ghost btn--sm" href={`/api/v1/exports/exposures?format=stix&state=${encodeURIComponent(stateFilter)}`}>STIX</a>
+            <a className="btn btn--ghost btn--sm" href={`/api/v1/exports/exposures?format=navigator&state=${encodeURIComponent(stateFilter)}`}>NAV</a>
             <Button variant="primary" href="#/assessments/new">
               <Plus className="icon" />
               New assessment

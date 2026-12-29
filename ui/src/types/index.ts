@@ -17,6 +17,41 @@ export interface ScopeConfig {
   updated?: string;
 }
 
+export interface AttackTechnique {
+  id: string;
+  name: string;
+  tactic: string;
+  url: string;
+}
+
+export interface AttackTacticSummary {
+  tactic: string;
+  count: number;
+  techniques: number;
+  max_risk: number;
+}
+
+export interface AttackTechniqueSummary extends AttackTechnique {
+  count: number;
+  assets: number;
+  max_risk: number;
+  kev?: boolean;
+  hosts?: string[];
+}
+
+export interface AttackSummary {
+  total_mapped: number;
+  tactics: AttackTacticSummary[];
+  techniques: AttackTechniqueSummary[];
+}
+
+export interface DriftAnomaly {
+  severity: 'critical' | 'high' | 'warning' | 'info';
+  kind: string;
+  title: string;
+  detail: string;
+}
+
 export interface Finding {
   id: string;
   title: string;
@@ -46,6 +81,7 @@ export interface Finding {
   last_seen?: string;
   fixed_at?: string;
   scan_id?: string;
+  attack?: AttackTechnique[];
 }
 
 export interface TLSInfo {
@@ -138,6 +174,8 @@ export interface ScanResult {
 export interface ScanDetailResponse {
   scan: ScanRecord;
   result?: ScanResult;
+  narrative?: string[];
+  attack?: AttackSummary;
 }
 
 export interface Credential {
@@ -246,6 +284,7 @@ export interface DashboardResponse {
   top_findings: TopFinding[];
   recent_scans: ScanRecord[];
   snapshots: PostureSnapshot[] | null;
+  attack?: AttackSummary;
 }
 
 export interface ScanProfile {
@@ -396,6 +435,7 @@ export interface AssessmentDiff {
   removed_ports: DiffPort[];
   new_exposures: Finding[];
   resolved_exposures: Finding[];
+  anomalies?: DriftAnomaly[];
   has_drift: boolean;
 }
 

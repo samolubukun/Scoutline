@@ -116,6 +116,7 @@ export function HostDetailPage({ ip }: { ip: string }) {
             <a className="btn btn--ghost btn--sm" href={`/api/v1/exports/assets/${encodeURIComponent(data.ip)}?format=html`}>HTML</a>
             <a className="btn btn--ghost btn--sm" href={`/api/v1/exports/assets/${encodeURIComponent(data.ip)}?format=md`}>MD</a>
             <a className="btn btn--ghost btn--sm" href={`/api/v1/exports/assets/${encodeURIComponent(data.ip)}?format=txt`}>TXT</a>
+            <a className="btn btn--ghost btn--sm" href={`/api/v1/exports/assets/${encodeURIComponent(data.ip)}?format=stix`}>STIX</a>
             <Button variant="secondary" href="#/assets">All assets</Button>
             <Button variant="primary" disabled={scanning} onClick={handleScanNow}>
               <Play className="icon" />

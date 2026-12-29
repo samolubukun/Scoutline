@@ -200,6 +200,27 @@ export function ExposureDetailPage({
             </p>
           </Card>
 
+          {finding.attack && finding.attack.length > 0 ? (
+            <Card title="MITRE ATT&CK mapping" sub="Relevant Enterprise tactics and techniques linked to this exposure.">
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                {finding.attack.map((tc) => (
+                  <a
+                    key={tc.id}
+                    href={tc.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="badge"
+                    style={{ textDecoration: 'none', gap: 6, height: 'auto', padding: '5px 9px' }}
+                  >
+                    <span className="mono" style={{ fontWeight: 600, color: 'var(--accent)' }}>{tc.id}</span>
+                    <span>{tc.name}</span>
+                    <span className="text-subtle">· {tc.tactic}</span>
+                  </a>
+                ))}
+              </div>
+            </Card>
+          ) : null}
+
           {finding.evidence ? (
             <Card title="Observed evidence" sub="Raw output captured during the assessment.">
               <pre className="code-block">{finding.evidence}</pre>

@@ -264,7 +264,45 @@ export function DashboardPage() {
         </div>
       ) : null}
 
-      {/* Row 4: Top Hosts & Top Weaknesses */}
+      {/* Row 4: MITRE ATT&CK Tactic Exposure */}
+      {data.attack && data.attack.tactics && data.attack.tactics.length > 0 ? (
+        <Card
+          title="MITRE ATT&CK coverage"
+          sub={`${data.attack.total_mapped} mapped exposure(s) across ${data.attack.techniques.length} Enterprise technique(s).`}
+          actions={
+            <div className="row">
+              <a className="btn btn--ghost btn--sm" href="/api/v1/exports/exposures?format=navigator&state=open">Navigator</a>
+              <a className="btn btn--ghost btn--sm" href="/api/v1/exports/exposures?format=stix&state=open">STIX 2.1</a>
+            </div>
+          }
+        >
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+            {data.attack.tactics.map((t) => (
+              <a
+                key={t.tactic}
+                href="#/exposures"
+                className="card"
+                style={{
+                  padding: '10px 14px',
+                  minWidth: 150,
+                  flex: '1 1 150px',
+                  textDecoration: 'none',
+                  color: 'inherit',
+                  borderLeft: `3px solid ${t.max_risk >= 80 ? 'var(--sev-critical)' : t.max_risk >= 50 ? 'var(--sev-high)' : 'var(--accent)'}`,
+                }}
+              >
+                <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)', fontWeight: 500 }}>{t.tactic}</div>
+                <div className="row" style={{ justifyContent: 'space-between', marginTop: 4 }}>
+                  <span className="num" style={{ fontSize: 18, fontWeight: 600 }}>{t.count}</span>
+                  <span className="mono" style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)' }}>{t.techniques} tech</span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </Card>
+      ) : null}
+
+      {/* Row 5: Top Hosts & Top Weaknesses */}
       <div className="grid-2" style={{ alignItems: 'start' }}>
         <Card title="Highest-risk assets" sub="Assets ordered by peak composite risk score." flush>
           {(data.top_hosts || []).length ? (

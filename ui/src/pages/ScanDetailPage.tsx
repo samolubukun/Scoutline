@@ -117,6 +117,8 @@ export function ScanDetailPage({
                 <a className="btn btn--ghost btn--sm" href={`/api/v1/exports/assessments/${encodeURIComponent(sc.id)}?format=html`}>HTML</a>
                 <a className="btn btn--ghost btn--sm" href={`/api/v1/exports/assessments/${encodeURIComponent(sc.id)}?format=md`}>MD</a>
                 <a className="btn btn--ghost btn--sm" href={`/api/v1/exports/assessments/${encodeURIComponent(sc.id)}?format=txt`}>TXT</a>
+                <a className="btn btn--ghost btn--sm" href={`/api/v1/exports/assessments/${encodeURIComponent(sc.id)}?format=stix`}>STIX</a>
+                <a className="btn btn--ghost btn--sm" href={`/api/v1/exports/assessments/${encodeURIComponent(sc.id)}?format=navigator`}>NAV</a>
               </>
             ) : null}
             <Button variant="secondary" href="#/assessments">All assessments</Button>
@@ -195,6 +197,16 @@ export function ScanDetailPage({
         </Card>
       </div>
 
+      {data.narrative && data.narrative.length > 0 ? (
+        <Card title="Executive brief" sub="Deterministic summary derived from assessment findings and ATT&CK mapping.">
+          <div className="stack" style={{ gap: 8 }}>
+            {data.narrative.map((p, i) => (
+              <p key={i} style={{ margin: 0, fontSize: 'var(--fs-sm)', color: 'var(--text-2)', lineHeight: 1.6 }}>{p}</p>
+            ))}
+          </div>
+        </Card>
+      ) : null}
+
       {showParts ? (
         <Card title="Work slices" sub="Distribution of target ranges across enrolled sensors." flush>
           <div className="table-wrap" style={{ paddingTop: 12, paddingBottom: 12 }}>
@@ -262,6 +274,16 @@ export function ScanDetailPage({
                 </p>
               </Alert>
             )}
+
+            {diff.anomalies && diff.anomalies.length > 0 ? (
+              <div className="stack" style={{ gap: 8 }}>
+                {diff.anomalies.map((a, idx) => (
+                  <Alert key={`${a.kind}-${idx}`} tone={a.severity === 'critical' ? 'danger' : 'warning'}>
+                    <p><strong>{a.title}:</strong> {a.detail}</p>
+                  </Alert>
+                ))}
+              </div>
+            ) : null}
 
             <div className="grid-2" style={{ alignItems: 'start' }}>
               <Card title="New open ports" sub={`${diff.new_ports.length} added`} flush>
