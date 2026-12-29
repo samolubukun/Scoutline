@@ -1,5 +1,5 @@
-// Package server is Scoutline's web server: the web interface (plain
-// JavaScript, embedded in the binary) and the JSON API it uses.
+// Package app is Scoutline's web server: the embedded React console and the
+// versioned /api/v1 JSON API.
 //
 // It serves HTTPS only, with a certificate it makes on first start, and has
 // no default password: the first start writes a random one to the data
@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"scoutline/internal/types"
+	"scoutline/internal/attack"
 	"scoutline/internal/boundary"
 	"scoutline/internal/storage"
 	"scoutline/web"
@@ -68,6 +69,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/v1/boundaries", s.authedRole(RoleViewer, s.getScope, false))
 	mux.HandleFunc("PUT /api/v1/boundaries", s.authedRole(RoleAdmin, s.putScope, false))
 	mux.HandleFunc("GET /api/v1/overview", s.authedRole(RoleViewer, s.dashboard, false))
+	mux.HandleFunc("GET /api/v1/attack", s.authedRole(RoleViewer, s.attackSummary, false))
 	mux.HandleFunc("GET /api/v1/assessments", s.authedRole(RoleViewer, s.listScans, false))
 	mux.HandleFunc("POST /api/v1/assessments", s.authedRole(RoleOperator, s.startScan, false))
 	mux.HandleFunc("GET /api/v1/assessments/{id}", s.authedRole(RoleViewer, s.getScan, false))
@@ -408,6 +410,12 @@ func (s *Server) getScan(w http.ResponseWriter, r *http.Request) {
 	if sc.Status == storage.ScanDone {
 		if res, err := s.Store.Result(id); err == nil {
 			out["result"] = res
+			tracked := make([]storage.Tracked, 0, len(res.Findings))
+			for _, f := range res.Findings {
+				tracked = append(tracked, storage.Tracked{Finding: f, State: storage.StateOpen, LastSeen: sc.Finished, ScanID: sc.ID})
+			}
+			out["narrative"] = buildNarrative("Assessment "+sc.ID, tracked)
+			out["attack"] = attack.Summarize(res.Findings)
 		}
 	}
 	writeJSON(w, out)
@@ -421,6 +429,11 @@ func (s *Server) stopScan(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, map[string]any{})
 }
 
+type trackedView struct {
+	storage.Tracked
+	Attack []attack.Technique `json:"attack,omitempty"`
+}
+
 func (s *Server) listFindings(w http.ResponseWriter, r *http.Request) {
 	state := r.URL.Query().Get("state")
 	if state == "all" {
@@ -428,7 +441,21 @@ func (s *Server) listFindings(w http.ResponseWriter, r *http.Request) {
 	} else if state == "" {
 		state = storage.StateOpen
 	}
-	writeJSON(w, s.Store.Findings(state))
+	list := s.Store.Findings(state)
+	out := make([]trackedView, 0, len(list))
+	for _, f := range list {
+		out = append(out, trackedView{Tracked: f, Attack: attack.MapFinding(f.Finding)})
+	}
+	writeJSON(w, out)
+}
+
+func (s *Server) attackSummary(w http.ResponseWriter, r *http.Request) {
+	list := s.Store.Findings(storage.StateOpen)
+	raw := make([]types.Finding, 0, len(list))
+	for _, f := range list {
+		raw = append(raw, f.Finding)
+	}
+	writeJSON(w, attack.Summarize(raw))
 }
 
 func (s *Server) setFinding(w http.ResponseWriter, r *http.Request) {

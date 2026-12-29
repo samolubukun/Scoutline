@@ -4,7 +4,9 @@ import (
 	"net/http"
 	"sort"
 
+	"scoutline/internal/attack"
 	"scoutline/internal/storage"
+	"scoutline/internal/types"
 )
 
 type topFinding struct {
@@ -156,11 +158,18 @@ func (s *Server) dashboard(w http.ResponseWriter, r *http.Request) {
 		recentScans = recentScans[:5]
 	}
 
+	rawOpen := make([]types.Finding, 0, len(open))
+	for _, f := range open {
+		rawOpen = append(rawOpen, f.Finding)
+	}
+	atkSummary := attack.Summarize(rawOpen)
+
 	writeJSON(w, map[string]any{
 		"counts":       counts,
 		"top_hosts":    topHosts,
 		"top_findings": topFindings,
 		"recent_scans": recentScans,
 		"snapshots":    s.Store.Snapshots(),
+		"attack":       atkSummary,
 	})
 }

@@ -9,7 +9,9 @@ import (
 
 	"github.com/go-pdf/fpdf"
 
+	"scoutline/internal/attack"
 	"scoutline/internal/storage"
+	"scoutline/internal/types"
 )
 
 type rgb struct{ r, g, b int }
@@ -370,8 +372,58 @@ func buildPDFReport(title string, list []storage.Tracked) ([]byte, error) {
 		lx += 34.5
 	}
 
+	// ── Executive Summary & ATT&CK Coverage ─────────────────────────────
+	y += 26.0
+	narrativeParas := buildNarrative(cleanTitle, sorted)
+	rawFindings := make([]types.Finding, 0, len(sorted))
+	for _, tf := range sorted {
+		rawFindings = append(rawFindings, tf.Finding)
+	}
+	atkSum := attack.Summarize(rawFindings)
+	atkLine := ""
+	if len(atkSum.Tactics) > 0 {
+		parts := make([]string, 0, len(atkSum.Tactics))
+		for i, ts := range atkSum.Tactics {
+			if i >= 6 {
+				break
+			}
+			parts = append(parts, fmt.Sprintf("%s (%d)", ts.Tactic, ts.Count))
+		}
+		atkLine = "MITRE ATT&CK Tactics: " + strings.Join(parts, "  |  ")
+	}
+	briefText := pdfText(strings.Join(narrativeParas, " "))
+	pdf.SetFont("Helvetica", "", 7.3)
+	briefLines := pdf.SplitLines([]byte(briefText), content-8)
+	briefH := 9.0 + float64(len(briefLines))*3.6
+	if atkLine != "" {
+		briefH += 5.5
+	}
+	setFill(pdf, colWhite)
+	setDraw(pdf, colLine)
+	pdf.RoundedRect(marginX, y, content, briefH, 2.2, "1234", "FD")
+	setFill(pdf, colOxblood)
+	pdf.Rect(marginX, y+2.5, 1.4, briefH-5, "F")
+	setText(pdf, colText)
+	pdf.SetFont("Helvetica", "B", 8)
+	pdf.SetXY(marginX+4.5, y+3)
+	pdf.CellFormat(content-9, 4, "Executive summary", "", 2, "L", false, 0, "")
+	setText(pdf, colText2)
+	pdf.SetFont("Helvetica", "", 7.3)
+	pdf.SetX(marginX + 4.5)
+	pdf.MultiCell(content-9, 3.6, briefText, "", "L", false)
+	if atkLine != "" {
+		setText(pdf, colOxblood)
+		pdf.SetFont("Helvetica", "B", 6.8)
+		pdf.SetXY(marginX+4.5, y+briefH-5.2)
+		pdf.CellFormat(content-9, 3.5, pdfText(truncate(atkLine, 128)), "", 0, "L", false, 0, "")
+	}
+
 	// ── Summary Table ───────────────────────────────────────────────────
-	y += 27.5
+	y += briefH + 5.5
+	if y > 245 {
+		pdf.AddPage()
+		y = 20
+	}
 	pdf.SetXY(marginX, y)
 	setText(pdf, colText)
 	pdf.SetFont("Helvetica", "B", 10.5)

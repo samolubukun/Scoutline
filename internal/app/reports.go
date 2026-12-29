@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"scoutline/internal/attack"
 	"scoutline/internal/storage"
 )
 
@@ -202,6 +203,11 @@ th{background:#F0EAEC;font-weight:600}
 		fmt.Fprintf(&b, "%s\n", title)
 		fmt.Fprintf(&b, "%s\n", strings.Repeat("=", len(title)))
 		fmt.Fprintf(&b, "Generated: %s | Total exposures: %d\n\n", time.Now().UTC().Format("2006-01-02 15:04 UTC"), len(list))
+		b.WriteString("[EXECUTIVE SUMMARY]\n")
+		b.WriteString(strings.Repeat("-", 40) + "\n")
+		for _, para := range buildNarrative(title, list) {
+			b.WriteString(para + "\n\n")
+		}
 		if len(list) == 0 {
 			b.WriteString("No matching exposures recorded.\n")
 		} else {
@@ -235,6 +241,9 @@ th{background:#F0EAEC;font-weight:600}
 					} else if f.EPSS >= 0.10 {
 						meta += fmt.Sprintf(" | EPSS %.1f%%", f.EPSS*100)
 					}
+					if techs := attack.FormatIDs(attack.MapFinding(f.Finding)); techs != "" {
+						meta += " | ATT&CK: " + techs
+					}
 					fmt.Fprintf(&b, "- %s (%s)\n", f.Title, hp)
 					fmt.Fprintf(&b, "  %s | State: %s\n", meta, f.State)
 					if f.Remediation != "" {
@@ -248,6 +257,26 @@ th{background:#F0EAEC;font-weight:600}
 		w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s.txt"`, baseName))
 		_, _ = w.Write([]byte(b.String()))
 
+	case "stix", "stix2":
+		data, err := buildSTIXBundle(title, list)
+		if err != nil {
+			writeErr(w, http.StatusInternalServerError, "could not generate STIX bundle: "+err.Error())
+			return
+		}
+		w.Header().Set("Content-Type", "application/stix+json;version=2.1")
+		w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s.stix.json"`, baseName))
+		_, _ = w.Write(data)
+
+	case "navigator", "attack-navigator":
+		data, err := buildNavigatorLayer(title, list)
+		if err != nil {
+			writeErr(w, http.StatusInternalServerError, "could not generate ATT&CK Navigator layer: "+err.Error())
+			return
+		}
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s.navigator.json"`, baseName))
+		_, _ = w.Write(data)
+
 	case "pdf":
 		data, err := buildPDFReport(title, list)
 		if err != nil {
@@ -259,6 +288,6 @@ th{background:#F0EAEC;font-weight:600}
 		_, _ = w.Write(data)
 
 	default:
-		writeErr(w, http.StatusBadRequest, "format must be pdf, csv, html, md, or txt")
+		writeErr(w, http.StatusBadRequest, "format must be pdf, csv, html, md, txt, stix, or navigator")
 	}
 }

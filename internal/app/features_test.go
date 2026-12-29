@@ -446,3 +446,119 @@ func TestPDFReportGeneration(t *testing.T) {
 		t.Fatalf("empty pdf failed: %d", recEmpty.Code)
 	}
 }
+
+func TestSTIXNavigatorAndNarrative(t *testing.T) {
+	dir := t.TempDir()
+	st, err := storage.Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().UTC()
+	res := &types.ScanResult{
+		StartedAt:  now,
+		FinishedAt: now,
+		Findings: []types.Finding{
+			{
+				ID: "x1", Host: "edge-01", IP: "10.24.10.11", Port: 443,
+				CVE: "CVE-2023-44487", Product: "nginx", Version: "1.24.0",
+				Title: "CVE-2023-44487 in nginx 1.24.0 (HTTP/2 Rapid Reset)",
+				Severity: types.SevHigh, CVSS: 7.5, RiskScore: 93, KEV: true,
+				Remediation: "Upgrade nginx.",
+			},
+			{
+				ID: "x2", Host: "db-01", IP: "10.24.20.18", Port: 2375,
+				Title: "Docker Engine API without TLS", Product: "Docker Engine",
+				Severity: types.SevCritical, CVSS: 9.8, RiskScore: 97, EPSS: 0.72,
+			},
+		},
+	}
+	if err := st.SaveResult("scan-stix", res, func(types.Finding) bool { return false }); err != nil {
+		t.Fatal(err)
+	}
+	s := &Server{Store: st}
+
+	// STIX 2.1 bundle
+	rec := httptest.NewRecorder()
+	s.exportFindings(rec, httptest.NewRequest(http.MethodGet, "/api/v1/exports/exposures?format=stix&state=open", nil))
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Header().Get("Content-Type"), "stix+json") {
+		t.Fatalf("stix export: %d %s", rec.Code, rec.Header().Get("Content-Type"))
+	}
+	var bundle struct {
+		Type    string           `json:"type"`
+		Objects []map[string]any `json:"objects"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &bundle); err != nil {
+		t.Fatal(err)
+	}
+	if bundle.Type != "bundle" || len(bundle.Objects) < 6 {
+		t.Fatalf("unexpected stix bundle: type=%s objects=%d", bundle.Type, len(bundle.Objects))
+	}
+	typesSeen := map[string]bool{}
+	for _, o := range bundle.Objects {
+		if tp, ok := o["type"].(string); ok {
+			typesSeen[tp] = true
+		}
+	}
+	for _, want := range []string{"identity", "infrastructure", "vulnerability", "attack-pattern", "relationship", "note"} {
+		if !typesSeen[want] {
+			t.Fatalf("missing STIX object type %q (seen=%v)", want, typesSeen)
+		}
+	}
+
+	// ATT&CK Navigator v4.5 layer
+	recNav := httptest.NewRecorder()
+	s.exportFindings(recNav, httptest.NewRequest(http.MethodGet, "/api/v1/exports/exposures?format=navigator&state=open", nil))
+	if recNav.Code != http.StatusOK {
+		t.Fatalf("navigator status: %d %s", recNav.Code, recNav.Body.String())
+	}
+	var layer struct {
+		Domain     string           `json:"domain"`
+		Techniques []map[string]any `json:"techniques"`
+	}
+	if err := json.Unmarshal(recNav.Body.Bytes(), &layer); err != nil {
+		t.Fatal(err)
+	}
+	if layer.Domain != "enterprise-attack" || len(layer.Techniques) == 0 {
+		t.Fatalf("bad navigator layer: %+v", layer)
+	}
+
+	// TXT digest includes Executive Summary and ATT&CK mapping
+	recTxt := httptest.NewRecorder()
+	s.exportFindings(recTxt, httptest.NewRequest(http.MethodGet, "/api/v1/exports/exposures?format=txt&state=open", nil))
+	body := recTxt.Body.String()
+	if !strings.Contains(body, "[EXECUTIVE SUMMARY]") || !strings.Contains(body, "ATT&CK:") {
+		t.Fatalf("txt digest missing narrative or ATT&CK: %s", body)
+	}
+}
+
+func TestDriftAnomalies(t *testing.T) {
+	base := &types.ScanResult{
+		Services: []types.Service{
+			{IP: "10.0.0.1", Host: "edge-01", Port: 443, Protocol: "tcp"},
+		},
+		Findings: []types.Finding{
+			{ID: "k1", IP: "10.0.0.1", Port: 443, CVE: "CVE-2023-44487", KEV: true, Severity: types.SevHigh, RiskScore: 93, Title: "KEV old"},
+		},
+	}
+	curr := &types.ScanResult{
+		Services: []types.Service{
+			{IP: "10.0.0.1", Host: "edge-01", Port: 443, Protocol: "tcp"},
+			{IP: "10.0.0.2", Host: "db-01", Port: 2375, Protocol: "tcp"},
+		},
+		Findings: []types.Finding{
+			{ID: "k1", IP: "10.0.0.1", Port: 443, CVE: "CVE-2023-44487", KEV: true, Severity: types.SevHigh, RiskScore: 93, Title: "KEV old"},
+			{ID: "k2", IP: "10.0.0.2", Port: 2375, Severity: types.SevCritical, RiskScore: 97, Title: "Docker open"},
+			{ID: "k3", IP: "10.0.0.2", Port: 2375, CVE: "CVE-2024-9999", KEV: true, Severity: types.SevCritical, RiskScore: 99, Title: "KEV new"},
+		},
+	}
+	d := computeAssessmentDiff(storage.Scan{ID: "s2"}, curr, &storage.Scan{ID: "s1"}, base)
+	kinds := map[string]bool{}
+	for _, a := range d.Anomalies {
+		kinds[a.Kind] = true
+	}
+	for _, want := range []string{"sensitive_port", "new_kev", "persistent_kev", "severity_spike"} {
+		if !kinds[want] {
+			t.Fatalf("expected anomaly %q, got %+v", want, d.Anomalies)
+		}
+	}
+}
