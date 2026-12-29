@@ -67,7 +67,8 @@ Browser sessions authenticate via HttpOnly cookie paired with the `X-Scoutline: 
 | Assets | `GET /api/v1/assets`, `GET /api/v1/assets/{ip}`, `PUT /api/v1/assets/{ip}/tags` |
 | Presets & Schedules | `GET/POST /api/v1/presets`, `PUT/DELETE /api/v1/presets/{id}`, `POST /api/v1/presets/{id}/run`, `GET/POST /api/v1/schedules`, `PUT/DELETE /api/v1/schedules/{id}` |
 | Detections | `GET /api/v1/detections/checks`, `GET /api/v1/detections/signatures`, `GET/PUT/DELETE /api/v1/detections/custom/{kind}[/{name}]`, `POST /api/v1/detections/custom/{kind}/validate` |
-| Exports | `GET /api/v1/exports/{exposures,assessments/{id},assets/{ip}}?format=pdf\|csv\|html\|md\|txt` |
+| Exports | `GET /api/v1/exports/{exposures,assessments/{id},assets/{ip}}?format=pdf\|csv\|html\|md\|txt\|stix\|navigator` |
+| Threat Intel | `GET /api/v1/attack` |
 | Credentials & Sensors | `GET/POST /api/v1/credentials`, `DELETE /api/v1/credentials/{id}`, `GET /api/v1/sensors`, `POST /api/v1/sensors/tokens`, `PUT /api/v1/sensors/settings`, `PUT/DELETE /api/v1/sensors/{id}` |
 | Feeds & Health | `GET /api/v1/feeds`, `POST /api/v1/feeds/sync`, `GET /api/v1/health`, `GET /api/v1/health/logs`, `GET /api/v1/health/metrics` |
 | Access & Webhooks | `GET/POST /api/v1/access/keys`, `DELETE /api/v1/access/keys/{id}`, `GET/POST /api/v1/access/users`, `PUT/DELETE /api/v1/access/users/{user}`, `GET/POST /api/v1/access/webhooks`, `DELETE /api/v1/access/webhooks/{id}`, `POST /api/v1/access/webhooks/{id}/test` |
@@ -78,13 +79,15 @@ Browser sessions authenticate via HttpOnly cookie paired with the `X-Scoutline: 
 - `csv` — formula-injection neutralized spreadsheet export
 - `html` — standalone styled HTML report
 - `md` — Markdown report for pull requests and wikis
-- `txt` — severity-grouped plain-text advisory digest ready for email or ticketing
+- `txt` — severity-grouped plain-text advisory digest with executive summary and ATT&CK IDs ready for email or ticketing
+- `stix` — STIX 2.1 JSON bundle (`identity`, `infrastructure`, `vulnerability`, `attack-pattern`, `relationship`, and executive summary `note`) for SIEM/TIP ingestion (OpenCTI, MISP, Splunk, Sentinel)
+- `navigator` — MITRE ATT&CK Navigator v4.5 Enterprise heatmap layer weighted by peak risk score (0–100)
 
 ---
 
 ## Assessment Drift & Webhooks
 
-- **Drift comparison (`GET /api/v1/assessments/{id}/diff`):** every completed assessment automatically compares against the preceding run on overlapping targets, surfacing new/removed assets, new/closed ports, and new/resolved exposures in the **`Changes (drift)`** tab.
+- **Drift comparison (`GET /api/v1/assessments/{id}/diff`):** every completed assessment automatically compares against the preceding run on overlapping targets, surfacing new/removed assets, new/closed ports, new/resolved exposures, and baseline anomaly hints (newly exposed sensitive services, new or persistent CISA KEVs, and critical/high spikes) in the **`Changes (drift)`** tab.
 - **Webhooks (`Access → Webhooks`):** configure Slack, Discord, or generic JSON endpoints subscribed to `assessment.complete`, `exposure.critical`, and `drift.detected`. When an HMAC signing secret is configured, every delivery carries an `X-Scoutline-Signature: sha256=<hex>` header computed over the raw JSON body.
 
 ---

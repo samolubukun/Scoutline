@@ -15,7 +15,7 @@
   <img src="https://img.shields.io/badge/FIRST_EPSS-Probability_Scoring-E8591A?style=flat-square" alt="FIRST EPSS" />
   <img src="https://img.shields.io/badge/Feeds-NVD_%7C_OSV_%7C_MSRC-1D5FBF?style=flat-square" alt="Advisory Feeds" />
   <img src="https://img.shields.io/badge/Agentless-SSH_%7C_WinRM_HTTPS-0E7A46?style=flat-square" alt="SSH and WinRM" />
-  <img src="https://img.shields.io/badge/Exports-PDF_%7C_CSV_%7C_HTML_%7C_MD_%7C_TXT-8A3FB8?style=flat-square" alt="Exports" />
+  <img src="https://img.shields.io/badge/Exports-PDF_%7C_STIX_%7C_NAV_%7C_CSV_%7C_HTML_%7C_MD_%7C_TXT-8A3FB8?style=flat-square" alt="Exports" />
   <img src="https://img.shields.io/badge/Webhooks-HMAC--SHA256-0E8A7E?style=flat-square" alt="Webhooks" />
   <img src="https://img.shields.io/badge/Checks-Read--Only_%26_Safe-2B181B?style=flat-square" alt="Read-Only Safe" />
   <img src="https://img.shields.io/badge/License-Apache_2.0-D22128?style=flat-square" alt="Apache 2.0 License" />
@@ -145,7 +145,8 @@ Scoutline discovers assets and services on networks you are authorized to assess
 | **Remote sensors** | Same binary connects outbound over pinned TLS into isolated VLANs or VPCs — no inbound firewall rules or internet access needed on sensors ([guide](docs/GUIDE.md#remote-sensors)). |
 | **Safe by design** | Strict **Boundaries** allowlist checked before egress, non-destructive read-only checks only, global + per-IP token-bucket rate limiting (`--gentle`). |
 | **Drift & alerting** | Automatic assessment-to-assessment diff (`Changes (drift)`) and HMAC-SHA256 signed Slack, Discord, and JSON webhooks on completion, critical/KEV findings, or drift. |
-| **Branded reporting** | Export exposures, assessments, or individual assets as styled **PDF reports** (cover hero, vector logo, KPI cards, severity bar, remediation cards) plus `CSV`, `HTML`, `MD`, and plain-text `TXT` digests. |
+| **MITRE ATT&CK & STIX 2.1** | Maps exposures to Enterprise ATT&CK tactics & techniques (`GET /api/v1/attack`), exporting valid **STIX 2.1** bundles and **ATT&CK Navigator v4.5** heatmaps. |
+| **Branded reporting** | Export exposures, assessments, or individual assets as styled **PDF reports** (cover hero, executive narrative, vector logo, KPI cards, severity bar, ATT&CK summary, remediation cards) plus `CSV`, `HTML`, `MD`, `TXT`, `STIX`, and `NAV`. |
 | **Offline-ready feeds** | NVD, CISA KEV, EPSS, OSV (Debian, Ubuntu, Red Hat, AlmaLinux, Rocky Linux, Alpine), and MSRC cached locally with air-gapped mirror overrides ([guide](docs/GUIDE.md#local-advisory-database--air-gapped-mirrors)). |
 | **Role-based access** | Multi-user RBAC (`admin`, `operator`, `viewer`), hashed `X-API-Key` automation tokens, and AES-256-GCM credential storage at rest. |
 
